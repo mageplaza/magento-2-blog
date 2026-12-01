@@ -10,6 +10,7 @@
             minChars: 1,
             limit: 10,
             requestId: 0,
+            active: -1,
             init() {
                 const d = this.$el.dataset;
                 this.searchUrl = d.searchUrl || '';
@@ -29,6 +30,7 @@
             },
             fetchSuggestions() {
                 const term = (this.$refs.input.value || '').trim();
+                this.active = -1;
                 if (term.length < this.minChars) {
                     this.suggestions = [];
                     this.loading = false;
@@ -56,7 +58,8 @@
                                     url: s.url || '',
                                     desc: s.desc || '',
                                     image: s.image || '',
-                                    hasImage: self.showImage && !!s.image
+                                    hasImage: self.showImage && !!s.image,
+                                    active: false
                                 };
                             });
                         self.loading = false;
@@ -68,6 +71,30 @@
                         self.suggestions = [];
                         self.loading = false;
                     });
+            },
+            moveDown() {
+                this.setActive(this.active + 1);
+            },
+            moveUp() {
+                this.setActive(this.active - 1);
+            },
+            setActive(index) {
+                if (!this.open || !this.suggestions.length) {
+                    return;
+                }
+                this.active = Math.max(-1, Math.min(this.suggestions.length - 1, index));
+                const active = this.active;
+                this.suggestions.forEach(function (item, i) {
+                    item.active = i === active;
+                });
+            },
+            selectOrSubmit() {
+                const item = this.open && this.active >= 0 ? this.suggestions[this.active] : null;
+                if (item && item.url) {
+                    window.location.href = item.url;
+                    return;
+                }
+                this.submitSearch();
             },
             submitSearch() {
                 const term = (this.$refs.input.value || '').trim();

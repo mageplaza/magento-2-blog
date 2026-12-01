@@ -26,25 +26,25 @@ namespace Mageplaza\Blog\Block\Adminhtml\System\Config;
 use Magento\Config\Block\System\Config\Form\Field;
 use Magento\Backend\Block\Template\Context;
 use Magento\Framework\Data\Form\Element\AbstractElement;
-use Mageplaza\AiIntegration\Api\ModelListInterface;
+use Mageplaza\Blog\Model\Ai\Service;
 
 class AiModel extends Field
 {
     public const XML_PATH_CUSTOM_MODEL = 'mp_ai_integration/connection/custom_model';
 
     /**
-     * @var ModelListInterface
+     * @var Service
      */
-    private $modelList;
+    private $service;
 
     /**
      * @param Context $context
-     * @param ModelListInterface $modelList
+     * @param Service $service
      * @param array $data
      */
-    public function __construct(Context $context, ModelListInterface $modelList, array $data = [])
+    public function __construct(Context $context, Service $service, array $data = [])
     {
-        $this->modelList = $modelList;
+        $this->service = $service;
 
         parent::__construct($context, $data);
     }
@@ -55,7 +55,7 @@ class AiModel extends Field
      */
     protected function _getElementHtml(AbstractElement $element)
     {
-        if ($this->modelList->isCustomModel()) {
+        if ($this->service->isCustomModel()) {
             $id = trim((string)$this->_scopeConfig->getValue(self::XML_PATH_CUSTOM_MODEL));
             $element->setDisabled(true)
                 ->setValue('')

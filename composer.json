@@ -3,11 +3,13 @@
   "description": "Magento 2 Blog extension",
   "require": {
     "mageplaza/module-core": "^1.6.2",
-    "mageplaza/facebook-graph-sdk": "^1.0.2",
-    "mageplaza/module-ai-integration": "^1.0"
+    "mageplaza/facebook-graph-sdk": "^1.0.2"
+  },
+  "suggest": {
+    "mageplaza/module-ai-integration": "Required for the AI features (AI Assist, Topic Ideas)."
   },
   "type": "magento2-module",
-  "version": "4.3.6",
+  "version": "4.4.0",
   "license": "proprietary",
   "keywords": [
     "magento 2",

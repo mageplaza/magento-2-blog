@@ -25,16 +25,16 @@ namespace Mageplaza\Blog\Model\Config\Source;
 
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\Data\OptionSourceInterface;
-use Mageplaza\AiIntegration\Api\ModelListInterface;
+use Mageplaza\Blog\Model\Ai\Service;
 
 class AiModel implements OptionSourceInterface
 {
     public const XML_PATH_PROVIDER = 'mp_ai_integration/connection/provider';
 
     /**
-     * @var ModelListInterface
+     * @var Service
      */
-    private $modelList;
+    private $service;
 
     /**
      * @var ScopeConfigInterface
@@ -42,12 +42,12 @@ class AiModel implements OptionSourceInterface
     private $scopeConfig;
 
     /**
-     * @param ModelListInterface $modelList
+     * @param Service $service
      * @param ScopeConfigInterface $scopeConfig
      */
-    public function __construct(ModelListInterface $modelList, ScopeConfigInterface $scopeConfig)
+    public function __construct(Service $service, ScopeConfigInterface $scopeConfig)
     {
-        $this->modelList = $modelList;
+        $this->service = $service;
         $this->scopeConfig = $scopeConfig;
     }
 
@@ -57,7 +57,7 @@ class AiModel implements OptionSourceInterface
     public function toOptionArray()
     {
         $options = [['value' => '', 'label' => __('Use AI Integration default')]];
-        foreach ($this->modelList->getModels((string)$this->scopeConfig->getValue(self::XML_PATH_PROVIDER)) as $model) {
+        foreach ($this->service->getModels((string)$this->scopeConfig->getValue(self::XML_PATH_PROVIDER)) as $model) {
             $options[] = ['value' => $model, 'label' => $model];
         }
 

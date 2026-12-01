@@ -24,6 +24,8 @@ declare(strict_types=1);
 namespace Mageplaza\Blog\Test\Unit\Model\Ai;
 
 use Magento\Framework\App\Config\ScopeConfigInterface;
+use Magento\Framework\Module\Manager as ModuleManager;
+use Magento\Framework\ObjectManagerInterface;
 use Mageplaza\AiIntegration\Api\AiClientInterface;
 use Mageplaza\AiIntegration\Api\ConnectionStatusInterface;
 use Mageplaza\AiIntegration\Api\Data\ResultInterface;
@@ -58,6 +60,16 @@ class ServiceTest extends TestCase
     private $config;
 
     /**
+     * @var ModuleManager|MockObject
+     */
+    private $moduleManager;
+
+    /**
+     * @var AiHelper|MockObject
+     */
+    private $helper;
+
+    /**
      * @var Service
      */
     private $service;
@@ -68,14 +80,30 @@ class ServiceTest extends TestCase
         $this->status = $this->createMock(ConnectionStatusInterface::class);
         $this->modelList = $this->createMock(ModelListInterface::class);
         $this->config = $this->createMock(ScopeConfigInterface::class);
+        $this->helper = $this->createMock(AiHelper::class);
+        $this->moduleManager = $this->createMock(ModuleManager::class);
+        $objectManager = $this->createMock(ObjectManagerInterface::class);
+        $objectManager->method('get')->willReturnMap([
+            [Service::CLIENT, $this->client],
+            [Service::STATUS, $this->status],
+            [Service::MODEL_LIST, $this->modelList],
+            [Service::HELPER, $this->helper]
+        ]);
         $this->service = new Service(
-            $this->client,
-            $this->status,
-            $this->modelList,
+            $this->moduleManager,
+            $objectManager,
             $this->config,
-            $this->createMock(AiHelper::class),
             ['assist' => ['max' => 3]]
         );
+    }
+
+    /**
+     * @param bool $installed
+     * @return void
+     */
+    private function install(bool $installed = true): void
+    {
+        $this->moduleManager->method('isEnabled')->with(Service::AI_MODULE)->willReturn($installed);
     }
 
     public function testGetLanguageConvertsLocaleCode(): void
@@ -88,6 +116,7 @@ class ServiceTest extends TestCase
 
     public function testAvailabilityAndLimits(): void
     {
+        $this->install();
         $this->status->method('isAvailable')->willReturn(true);
         $this->assertTrue($this->service->isAvailable());
         $this->assertSame(['max' => 3], $this->service->getLimits('assist'));
@@ -96,12 +125,37 @@ class ServiceTest extends TestCase
 
     public function testUnavailable(): void
     {
+        $this->install();
         $this->status->method('isAvailable')->willReturn(false);
         $this->assertFalse($this->service->isAvailable());
     }
 
+    public function testWithoutAiIntegrationEverythingIsOff(): void
+    {
+        $this->install(false);
+        $this->config->method('getValue')->willReturn('gpt-x');
+        $this->status->expects($this->never())->method('isAvailable');
+        $this->assertFalse($this->service->isInstalled());
+        $this->assertFalse($this->service->isAvailable());
+        $this->assertFalse($this->service->isCustomModel());
+        $this->assertSame([], $this->service->getModels('openai'));
+        $this->assertSame('gpt-x', $this->service->getModel(1));
+        $this->assertSame('gpt-x', $this->service->getEffectiveModel(1));
+    }
+
+    public function testEffectiveModelFallsBackToAiIntegration(): void
+    {
+        $this->install();
+        $this->config->method('getValue')->willReturn('');
+        $this->helper->method('getModel')->willReturn('base-model');
+        $this->modelList->method('getModels')->with('openai')->willReturn(['a', 'b']);
+        $this->assertSame('base-model', $this->service->getEffectiveModel(1));
+        $this->assertSame(['a', 'b'], $this->service->getModels('openai'));
+    }
+
     public function testRunWithSchemaReturnsDataAndSetsOptions(): void
     {
+        $this->install();
         $this->config->method('getValue')->willReturn(' gpt-x ');
         $this->modelList->method('isCustomModel')->willReturn(false);
         $result = $this->createMock(ResultInterface::class);
@@ -120,6 +174,7 @@ class ServiceTest extends TestCase
 
     public function testRunWithoutSchemaReturnsText(): void
     {
+        $this->install();
         $this->config->method('getValue')->willReturn('');
         $result = $this->createMock(ResultInterface::class);
         $result->method('getText')->willReturn('plain');
@@ -134,6 +189,7 @@ class ServiceTest extends TestCase
 
     public function testCustomModelDropsModelOption(): void
     {
+        $this->install();
         $this->config->method('getValue')->willReturn('gpt-x');
         $this->modelList->method('isCustomModel')->willReturn(true);
         $result = $this->createMock(ResultInterface::class);
@@ -149,6 +205,7 @@ class ServiceTest extends TestCase
 
     public function testNullDataWithSchemaIsInvalidResponse(): void
     {
+        $this->install();
         $this->config->method('getValue')->willReturn('');
         $result = $this->createMock(ResultInterface::class);
         $result->method('getData')->willReturn(null);

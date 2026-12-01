@@ -310,12 +310,14 @@
                 <label>AI</label>
                 <field id="language" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Output language</label>
+                    <if_module_enabled>Mageplaza_AiIntegration</if_module_enabled>
                     <source_model>Mageplaza\Blog\Model\Config\Source\AiLanguage</source_model>
                     <comment>Select the first option to use the same language as the content.</comment>
                 </field>
                 <field id="model" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Model</label>
                     <source_model>Mageplaza\Blog\Model\Config\Source\AiModel</source_model>
+                    <if_module_enabled>Mageplaza_AiIntegration</if_module_enabled>
                     <frontend_model>Mageplaza\Blog\Block\Adminhtml\System\Config\AiModel</frontend_model>
                     <comment>Same list as the Model field in AI Integration. Keep the default to use the model set there.</comment>
                 </field>

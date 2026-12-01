@@ -29,6 +29,8 @@ use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\DB\Adapter\AdapterInterface;
 use Magento\Framework\DB\Select;
 use Magento\Framework\Exception\LocalizedException;
+use Magento\Framework\Module\Manager as ModuleManager;
+use Magento\Framework\ObjectManagerInterface;
 use Mageplaza\AiIntegration\Api\AiClientInterface;
 use Mageplaza\AiIntegration\Api\ConnectionStatusInterface;
 use Mageplaza\AiIntegration\Api\Data\ResultInterface;
@@ -79,13 +81,16 @@ class IdeasGenerateTest extends TestCase
 
         $this->client = $this->createMock(AiClientInterface::class);
         $this->cache = $this->createMock(CacheInterface::class);
-        $service = new Service(
-            $this->client,
-            $this->createMock(ConnectionStatusInterface::class),
-            $this->createMock(ModelListInterface::class),
-            $this->createMock(ScopeConfigInterface::class),
-            $this->createMock(AiHelper::class)
-        );
+        $moduleManager = $this->createMock(ModuleManager::class);
+        $moduleManager->method('isEnabled')->willReturn(true);
+        $objectManager = $this->createMock(ObjectManagerInterface::class);
+        $objectManager->method('get')->willReturnMap([
+            [Service::CLIENT, $this->client],
+            [Service::STATUS, $this->createMock(ConnectionStatusInterface::class)],
+            [Service::MODEL_LIST, $this->createMock(ModelListInterface::class)],
+            [Service::HELPER, $this->createMock(AiHelper::class)]
+        ]);
+        $service = new Service($moduleManager, $objectManager, $this->createMock(ScopeConfigInterface::class));
         $this->ideas = new Ideas($resource, new TermFilter(), $this->cache, new OutputFilter(), $service);
     }
 

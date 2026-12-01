@@ -52,7 +52,9 @@ $currentQuery = (string) $block->getRequest()->getParam('query', '');
                autocomplete="off"
                x-ref="input"
                @input.debounce.250ms="fetchSuggestions"
-               @keydown.enter.prevent="submitSearch"
+               @keydown.enter.prevent="selectOrSubmit"
+               @keydown.arrow-down.prevent="moveDown"
+               @keydown.arrow-up.prevent="moveUp"
                @keydown.escape="closeSuggestions"
                value="<?= $escaper->escapeHtmlAttr($currentQuery) ?>"
                placeholder="<?= $escaper->escapeHtmlAttr(__('Search blogs here...')) ?>"
@@ -77,7 +79,7 @@ $currentQuery = (string) $block->getRequest()->getParam('query', '');
             <ul class="blog-suggestions-list" x-show="showList" x-cloak>
                 <template x-for="item in suggestions" :key="item.url">
                     <li>
-                        <a :href="item.url" class="blog-suggestion-link">
+                        <a :href="item.url" class="blog-suggestion-link" :aria-selected="item.active">
                             <template x-if="item.hasImage">
                                 <img :src="item.image" :alt="item.value" class="blog-suggestion-thumb"/>
                             </template>

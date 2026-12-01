@@ -69,7 +69,9 @@ class AiAssist extends Template implements RendererInterface
      */
     public function toHtml()
     {
-        return $this->_authorization->isAllowed('Mageplaza_Blog::ai_assist') ? parent::toHtml() : '';
+        return $this->service->isInstalled() && $this->_authorization->isAllowed('Mageplaza_Blog::ai_assist')
+            ? parent::toHtml()
+            : '';
     }
 
     /**
