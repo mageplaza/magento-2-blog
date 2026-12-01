@@ -21,8 +21,9 @@
 
 define([
     'jquery',
-    'mage/translate'
-], function ($, $t) {
+    'mage/translate',
+    'Magento_Ui/js/modal/confirm'
+], function ($, $t, confirm) {
     'use strict';
 
     var lastClicked = null;
@@ -44,6 +45,37 @@ define([
                     $('<div/>').addClass('message message-' + type).append($('<div/>').text(text))
                 ).appendTo($el);
             }
+        },
+
+        /**
+         * @param {String} title
+         * @param {String} text
+         * @param {String} okLabel
+         * @param {Function} onOk
+         * @param {Function} [onCancel]
+         */
+        ask: function (title, text, okLabel, onOk, onCancel) {
+            confirm({
+                title: title,
+                content: $('<div/>').text(text).html(),
+                buttons: [{
+                    text: $t('Cancel'),
+                    class: 'action-secondary action-dismiss',
+                    click: function (event) {
+                        this.closeModal(event);
+                    }
+                }, {
+                    text: okLabel,
+                    class: 'action-primary action-accept',
+                    click: function (event) {
+                        this.closeModal(event, true);
+                    }
+                }],
+                actions: {
+                    confirm: onOk,
+                    cancel: onCancel || $.noop
+                }
+            });
         },
 
         /**

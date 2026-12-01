@@ -51,18 +51,22 @@ define([
     /**
      * @param {String} selector
      * @param {String} value
-     * @param {String} confirmText
-     * @returns {Boolean}
+     * @param {Object} ask
+     * @param {Function} done
      */
-    function setField(selector, value, confirmText) {
-        var $field = $(selector);
+    function setField(selector, value, ask, done) {
+        var $field = $(selector),
+            apply = function () {
+                $field.val(value).trigger('change');
+                done();
+            };
 
-        if ($field.val() && !window.confirm(confirmText)) {
-            return false;
+        if (!$field.val()) {
+            apply();
+
+            return;
         }
-        $field.val(value).trigger('change');
-
-        return true;
+        client.ask(ask.title, ask.text, $t('Replace'), apply);
     }
 
     /**
@@ -160,10 +164,12 @@ define([
             $('<div class="mpblog-ai-short"/>').text(shortDescription).appendTo($section);
             $('<button type="button" class="action-default"/>').append($('<span/>').text($t('Use this description')))
                 .on('click', function () {
-                    if (setField('#post_short_description', shortDescription,
-                        $t('Replace the current Short Description?'))) {
+                    setField('#post_short_description', shortDescription, {
+                        title: $t('Replace short description'),
+                        text: $t('Replace the current Short Description with the AI suggestion?')
+                    }, function () {
                         client.message($message, 'success', $t('Short description filled in.'));
-                    }
+                    });
                 }).appendTo($section);
         }
 
@@ -178,9 +184,13 @@ define([
                 $('<li/>').append($('<span/>').text(title))
                     .append($('<small/>').text($t('%1 chars').replace('%1', title.length)))
                     .on('click', function () {
-                        if (setField('#post_name', title, $t('Replace the current Name?'))) {
+                        setField('#post_name', title, {
+                            title: $t('Replace post name'),
+                            text: $t('Replace the current Name with "%1"? The URL key stays unchanged.')
+                                .replace('%1', title)
+                        }, function () {
                             client.message($message, 'success', $t('Name updated.'));
-                        }
+                        });
                     }).appendTo($list).attr({role: 'button', tabindex: 0}).on('keydown', keyClick);
             });
             note($t('The URL Key is not changed.')).appendTo($section);
