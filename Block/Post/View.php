@@ -208,26 +208,6 @@ class View extends \Mageplaza\Blog\Block\ListPost
     }
 
     /**
-     * @param $cmtId
-     *
-     * @return bool
-     */
-    public function isLiked($cmtId)
-    {
-        if ($this->helperData->isLogin()) {
-            $customerId = $this->helperData->getCustomerIdByContext();
-            $likes      = $this->likeFactory->create()->getCollection();
-            foreach ($likes as $like) {
-                if ($like->getEntityId() == $customerId && $like->getCommentId() == $cmtId) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-    /**
      * @param $postId
      *
      * @return array
@@ -299,7 +279,6 @@ class View extends \Mageplaza\Blog\Block\ListPost
 
                 $userName          = $this->_escaper->escapeHtml($userName);
                 $countLikes        = $this->getCommentLikes($comment['comment_id']);
-                $isLiked           = ($this->isLiked($comment['comment_id'])) ? "mpblog-liked" : "mpblog-like";
                 $this->commentTree .= '<li id="cmt-id-' . $commentId
                     . '" class="default-cmt__content__cmt-content__cmt-row cmt-row-'
                     . $commentId . ' cmt-row col-md-12'
@@ -316,8 +295,7 @@ class View extends \Mageplaza\Blog\Block\ListPost
                                 </div>
                                 <div class="cmt-row__cmt-interactions interactions">
                                     <div class="interactions__btn-actions">
-                                        <a class="interactions__btn-actions action btn-like '
-                    . $isLiked . '" data-cmt-id="'
+                                        <a class="interactions__btn-actions action btn-like mpblog-like" data-cmt-id="'
                     . $commentId . '" click="1">
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="16" height="16" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/></svg>
                                         <span class="count-like__like-text">'

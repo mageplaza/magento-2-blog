@@ -525,5 +525,26 @@
 
         likeComment(defaultCmt.querySelectorAll('.btn-like'));
         showReply(defaultCmt.querySelectorAll('.btn-reply'));
+        if (isLogged === 'Yes') {
+            fetch(window.location.href, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: 'form_key=' + hyva.getFormKey() + '&likedCmts=1',
+                credentials: 'include'
+            })
+            .then(response => response.json())
+            .then(response => {
+                (response.liked || []).forEach(function (cmtId) {
+                    var btn = defaultCmt.querySelector('.btn-like[data-cmt-id="' + cmtId + '"]');
+                    if (btn) {
+                        btn.classList.add('mpblog-liked');
+                    }
+                });
+            })
+            .catch(error => console.error('Error:', error));
+        }
     }
 })();

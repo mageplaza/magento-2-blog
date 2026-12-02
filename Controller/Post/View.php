@@ -285,6 +285,21 @@ class View extends Action
                 $this->_eventManager->dispatch('clean_cache_by_tags', ['object' => $this->cacheContext]);
             }
 
+            if (isset($params['likedCmts'])) {
+                $result = ['status' => 'ok', 'liked' => []];
+                if ($this->session->isLoggedIn() && $customerData) {
+                    $commentIds = $this->cmtFactory->create()->getCollection()
+                        ->addFieldToFilter('post_id', $post->getId())
+                        ->getAllIds();
+                    if ($commentIds) {
+                        $result['liked'] = array_map('intval', $this->likeFactory->create()->getCollection()
+                            ->addFieldToFilter('entity_id', $customerData->getId())
+                            ->addFieldToFilter('comment_id', ['in' => $commentIds])
+                            ->getColumnValues('comment_id'));
+                    }
+                }
+            }
+
             return $this->getResponse()->representJson($this->jsonHelper->jsonEncode($result));
         }
 

@@ -38,6 +38,7 @@ require([
     submitComment();
     likeComment(likeBtn);
     showReply(replyBtn);
+    loadLikedComments();
 
     $('li.default-cmt__content__cmt-content__cmt-row:first').css({'border-top': 'none'});
     $('.default-cmt__cmt-login__btn-login').click(function () {
@@ -83,6 +84,22 @@ require([
                 } else {
                     $('.default-cmt__content__cmt-block__cmt-box__cmt-input').parent().append(messengerBox.cmt_warning);
                 }
+            }
+        });
+    }
+
+    function loadLikedComments() {
+        if (isLogged !== 'Yes') {
+            return;
+        }
+        $.ajax({
+            type: "POST",
+            url: window.location.href,
+            data: {form_key: getFormKey(), likedCmts: 1},
+            success: function (response) {
+                $.each(response.liked || [], function (index, cmtId) {
+                    defaultCmt.find('.btn-like[data-cmt-id="' + cmtId + '"]').addClass('mpblog-liked');
+                });
             }
         });
     }

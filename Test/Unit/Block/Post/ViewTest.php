@@ -242,6 +242,19 @@ class ViewTest extends TestCase
         $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $result);
     }
 
+    public function testGetCommentsTreeRendersNoViewerLikeState(): void
+    {
+        $this->injectLikeFactory();
+        $this->helperData->expects($this->never())->method('isLogin');
+        $this->helperData->expects($this->never())->method('getCustomerIdByContext');
+
+        $this->block->getCommentsTree([$this->makeCommentRow()], 0);
+        $result = $this->block->getCommentsHtml();
+
+        $this->assertStringContainsString('btn-like mpblog-like"', $result);
+        $this->assertStringNotContainsString('mpblog-liked', $result);
+    }
+
     // -------------------------------------------------------------------------
     // isLoggedIn()
     // -------------------------------------------------------------------------
