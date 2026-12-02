@@ -27,7 +27,7 @@ $data = $block->getTerms();
         <?php if (!$block->hasStoreFilter()): ?>
             <div><?= $block->escapeHtml(__('Store view: Default Store View only. Other store views need Better Blog Pro.')) ?></div>
         <?php endif; ?>
-        <?php if ($block->isAvailable()): ?>
+        <?php if ($block->isAvailable() && $block->getMaxTopics() > 0): ?>
             <p class="mpblog-ai-note">
                 <?= $block->escapeHtml(__('Free: top %1 topics from one run of up to %2 search terms.', $block->getMaxTopics(), \Mageplaza\Blog\Model\Ai\Ideas::MAX_TERMS)) ?>
             </p>
