@@ -25,8 +25,6 @@ namespace Mageplaza\Blog\Test\Unit\Model\Ai;
 
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\Exception\LocalizedException;
-use Magento\Framework\Module\Manager as ModuleManager;
-use Magento\Framework\ObjectManagerInterface;
 use Mageplaza\AiIntegration\Api\AiClientInterface;
 use Mageplaza\AiIntegration\Api\ConnectionStatusInterface;
 use Mageplaza\AiIntegration\Api\Data\ResultInterface;
@@ -59,16 +57,13 @@ class AssistGenerateTest extends TestCase
         $config->method('getValue')->willReturnCallback(
             fn($path) => $path === Service::XML_PATH_LANGUAGE ? 'Vietnamese' : ''
         );
-        $moduleManager = $this->createMock(ModuleManager::class);
-        $moduleManager->method('isEnabled')->willReturn(true);
-        $objectManager = $this->createMock(ObjectManagerInterface::class);
-        $objectManager->method('get')->willReturnMap([
-            [Service::CLIENT, $this->client],
-            [Service::STATUS, $this->createMock(ConnectionStatusInterface::class)],
-            [Service::MODEL_LIST, $this->createMock(ModelListInterface::class)],
-            [Service::HELPER, $this->createMock(AiHelper::class)]
-        ]);
-        $service = new Service($moduleManager, $objectManager, $config);
+        $service = new Service(
+            $this->client,
+            $this->createMock(ConnectionStatusInterface::class),
+            $this->createMock(ModelListInterface::class),
+            $config,
+            $this->createMock(AiHelper::class)
+        );
         $this->assist = new Assist(new OutputFilter(), $service);
     }
 

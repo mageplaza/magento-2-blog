@@ -25,11 +25,8 @@ namespace Mageplaza\Blog\Controller\Adminhtml\Idea;
 
 use Magento\Backend\App\Action;
 use Magento\Backend\App\Action\Context;
-use Magento\Backend\Model\View\Result\Forward;
-use Magento\Framework\Controller\ResultFactory;
 use Magento\Framework\View\Result\Page;
 use Magento\Framework\View\Result\PageFactory;
-use Mageplaza\Blog\Model\Ai\Service;
 
 class Index extends Action
 {
@@ -41,31 +38,21 @@ class Index extends Action
     private $resultPageFactory;
 
     /**
-     * @var Service
-     */
-    private $service;
-
-    /**
      * @param Context $context
      * @param PageFactory $resultPageFactory
-     * @param Service $service
      */
-    public function __construct(Context $context, PageFactory $resultPageFactory, Service $service)
+    public function __construct(Context $context, PageFactory $resultPageFactory)
     {
         $this->resultPageFactory = $resultPageFactory;
-        $this->service = $service;
 
         parent::__construct($context);
     }
 
     /**
-     * @return Page|Forward
+     * @return Page
      */
     public function execute()
     {
-        if (!$this->service->isInstalled()) {
-            return $this->resultFactory->create(ResultFactory::TYPE_FORWARD)->forward('noroute');
-        }
         $resultPage = $this->resultPageFactory->create();
         $resultPage->setActiveMenu('Mageplaza_Blog::ai_ideas');
         $resultPage->getConfig()->getTitle()->prepend(__('Topic Ideas'));

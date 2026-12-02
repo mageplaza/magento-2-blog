@@ -24,9 +24,11 @@ declare(strict_types=1);
 namespace Mageplaza\Blog\Model\Ai;
 
 use Magento\Framework\App\Config\ScopeConfigInterface;
-use Magento\Framework\Module\Manager as ModuleManager;
-use Magento\Framework\ObjectManagerInterface;
 use Magento\Store\Model\ScopeInterface;
+use Mageplaza\AiIntegration\Api\AiClientInterface;
+use Mageplaza\AiIntegration\Api\ConnectionStatusInterface;
+use Mageplaza\AiIntegration\Api\ModelListInterface;
+use Mageplaza\AiIntegration\Helper\Data as AiHelper;
 use Mageplaza\AiIntegration\Exception\AiException;
 
 class Service
@@ -34,21 +36,21 @@ class Service
     public const XML_PATH_MODEL = 'blog/ai/model';
     public const XML_PATH_LANGUAGE = 'blog/ai/language';
     public const SOURCE = 'blog';
-    public const AI_MODULE = 'Mageplaza_AiIntegration';
-    public const CLIENT = 'Mageplaza\\AiIntegration\\Api\\AiClientInterface';
-    public const STATUS = 'Mageplaza\\AiIntegration\\Api\\ConnectionStatusInterface';
-    public const MODEL_LIST = 'Mageplaza\\AiIntegration\\Api\\ModelListInterface';
-    public const HELPER = 'Mageplaza\\AiIntegration\\Helper\\Data';
 
     /**
-     * @var ModuleManager
+     * @var AiClientInterface
      */
-    private $moduleManager;
+    private $client;
 
     /**
-     * @var ObjectManagerInterface
+     * @var ConnectionStatusInterface
      */
-    private $objectManager;
+    private $status;
+
+    /**
+     * @var ModelListInterface
+     */
+    private $modelList;
 
     /**
      * @var ScopeConfigInterface
@@ -56,34 +58,37 @@ class Service
     private $scopeConfig;
 
     /**
+     * @var AiHelper
+     */
+    private $aiHelper;
+
+    /**
      * @var array
      */
     private $limits;
 
     /**
-     * @param ModuleManager $moduleManager
-     * @param ObjectManagerInterface $objectManager
+     * @param AiClientInterface $client
+     * @param ConnectionStatusInterface $status
+     * @param ModelListInterface $modelList
      * @param ScopeConfigInterface $scopeConfig
+     * @param AiHelper $aiHelper
      * @param array $limits
      */
     public function __construct(
-        ModuleManager $moduleManager,
-        ObjectManagerInterface $objectManager,
+        AiClientInterface $client,
+        ConnectionStatusInterface $status,
+        ModelListInterface $modelList,
         ScopeConfigInterface $scopeConfig,
+        AiHelper $aiHelper,
         array $limits = []
     ) {
-        $this->moduleManager = $moduleManager;
-        $this->objectManager = $objectManager;
+        $this->client = $client;
+        $this->status = $status;
+        $this->modelList = $modelList;
         $this->scopeConfig = $scopeConfig;
+        $this->aiHelper = $aiHelper;
         $this->limits = $limits;
-    }
-
-    /**
-     * @return bool
-     */
-    public function isInstalled(): bool
-    {
-        return $this->moduleManager->isEnabled(self::AI_MODULE);
     }
 
     /**
@@ -91,24 +96,7 @@ class Service
      */
     public function isAvailable(): bool
     {
-        return $this->isInstalled() && $this->get(self::STATUS)->isAvailable();
-    }
-
-    /**
-     * @return bool
-     */
-    public function isCustomModel(): bool
-    {
-        return $this->isInstalled() && $this->get(self::MODEL_LIST)->isCustomModel();
-    }
-
-    /**
-     * @param string $provider
-     * @return array
-     */
-    public function getModels(string $provider): array
-    {
-        return $this->isInstalled() ? $this->get(self::MODEL_LIST)->getModels($provider) : [];
+        return $this->status->isAvailable();
     }
 
     /**
@@ -142,7 +130,7 @@ class Service
     {
         $model = trim((string)$this->scopeConfig->getValue(self::XML_PATH_MODEL, ScopeInterface::SCOPE_STORE, $storeId));
 
-        return $model !== '' && !$this->isCustomModel() ? $model : '';
+        return $model !== '' && !$this->modelList->isCustomModel() ? $model : '';
     }
 
     /**
@@ -151,11 +139,7 @@ class Service
      */
     public function getEffectiveModel(int $storeId = 0): string
     {
-        if ($this->getModel($storeId) !== '') {
-            return $this->getModel($storeId);
-        }
-
-        return $this->isInstalled() ? (string)$this->get(self::HELPER)->getModel() : '';
+        return $this->getModel($storeId) ?: $this->aiHelper->getModel();
     }
 
     /**
@@ -176,7 +160,7 @@ class Service
         $options['source'] = self::SOURCE;
         $options['max_retries'] = 0;
 
-        $result = $this->get(self::CLIENT)->complete($messages, $schema, $options);
+        $result = $this->client->complete($messages, $schema, $options);
         if ($schema === null) {
             return $result->getText();
         }
@@ -195,14 +179,5 @@ class Service
     public function error(AiException $e): array
     {
         return ['success' => false, 'type' => $e->getType(), 'message' => $e->getMessage()];
-    }
-
-    /**
-     * @param string $type
-     * @return mixed
-     */
-    private function get(string $type)
-    {
-        return $this->objectManager->get($type);
     }
 }
