@@ -33,6 +33,7 @@ use Mageplaza\Blog\Helper\Data;
 use Mageplaza\Blog\Model\Author;
 use Mageplaza\Blog\Model\AuthorFactory;
 use Mageplaza\Blog\Model\Post as PostModel;
+use Mageplaza\Blog\Model\Post\PlainText;
 
 /**
  * Class Post
@@ -200,6 +201,10 @@ class Post extends AbstractDb
         }
         if (is_array($object->getData('meta_robots'))) {
             $object->setData('meta_robots', json_encode($object->getData('meta_robots')));
+        }
+
+        if ($object->hasData('short_description')) {
+            $object->setData('short_description_text', PlainText::fromHtml($object->getData('short_description')));
         }
 
         $object->setUrlKey(

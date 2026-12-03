@@ -84,7 +84,7 @@ class Search extends Frontend
         $like       = '%' . addcslashes($query, '\\%_') . '%';
         $collection = $this->helperData->getPostList();
         $collection->addFieldToFilter(
-            ['name', 'short_description'],
+            ['name', 'short_description_text'],
             [['like' => $like], ['like' => $like]]
         )->setPageSize($this->getSearchLimit());
 

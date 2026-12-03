@@ -32,6 +32,7 @@ use Mageplaza\Blog\Model\Comment;
 use Mageplaza\Blog\Model\Config\Source\AuthorType;
 use Mageplaza\Blog\Model\Config\Source\Comments\Status;
 use Mageplaza\Blog\Model\Post;
+use Mageplaza\Blog\Model\Post\PlainText;
 use Mageplaza\Blog\Model\Tag;
 use Mageplaza\Blog\Model\Topic;
 
@@ -950,6 +951,7 @@ class MageFanM2 extends AbstractImport
                 [
                     'name'              => $post['name'],
                     'short_description' => $post['short_description'],
+                    'short_description_text' => PlainText::fromHtml($post['short_description']),
                     'post_content'      => $post['post_content'],
                     'url_key'           => $post['url_key'],
                     'image'             => $post['image'],

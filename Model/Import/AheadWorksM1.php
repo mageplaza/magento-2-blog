@@ -29,6 +29,7 @@ use Mageplaza\Blog\Model\CategoryFactory;
 use Mageplaza\Blog\Model\CommentFactory;
 use Mageplaza\Blog\Model\Config\Source\Comments\Status;
 use Mageplaza\Blog\Model\PostFactory;
+use Mageplaza\Blog\Model\Post\PlainText;
 use Mageplaza\Blog\Model\TagFactory;
 
 /**
@@ -752,6 +753,7 @@ class AheadWorksM1 extends AbstractImport
             [
                 'name'              => $post['name'],
                 'short_description' => $post['short_description'],
+                'short_description_text' => PlainText::fromHtml($post['short_description']),
                 'post_content'      => $post['post_content'],
                 'url_key'           => $post['url_key'],
                 'created_at'        => $post['created_at'],

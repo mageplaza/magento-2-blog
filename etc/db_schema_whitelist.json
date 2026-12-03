@@ -4,6 +4,7 @@
             "post_id": true,
             "name": true,
             "short_description": true,
+            "short_description_text": true,
             "post_content": true,
             "store_ids": true,
             "image": true,
