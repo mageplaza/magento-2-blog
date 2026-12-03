@@ -93,7 +93,7 @@ class Product extends Extended implements TabInterface
         $this->setSaveParametersInSession(false);
         $this->setUseAjax(true);
 
-        if ($this->getPost()->getId()) {
+        if ($this->getPost()->getId() && $this->_getSelectedProducts()) {
             $this->setDefaultFilter(['in_products' => 1]);
         }
     }

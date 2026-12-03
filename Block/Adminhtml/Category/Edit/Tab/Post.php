@@ -90,7 +90,7 @@ class Post extends Extended implements TabInterface
         $this->setDefaultDir('ASC');
         $this->setUseAjax(true);
 
-        if ($this->getCategory()->getId()) {
+        if ($this->getCategory()->getId() && $this->_getSelectedPosts()) {
             $this->setDefaultFilter(['in_posts' => 1]);
         }
     }

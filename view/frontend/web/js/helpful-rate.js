@@ -94,7 +94,13 @@ define([
                                 mode: self.options.mode,
                                 likeId: likeId
                             },
-                            showLoader: true,
+                            showLoader: false,
+                            beforeSend: function () {
+                                $('#mp-blog-review').addClass('mp-blog-review-loading');
+                            },
+                            complete: function () {
+                                $('#mp-blog-review').removeClass('mp-blog-review-loading');
+                            },
                             success: function (response) {
                                 var storedPostIds,
                                     jsonStringIds;

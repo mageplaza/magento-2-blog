@@ -97,7 +97,7 @@ class Post extends Extended implements TabInterface
         $this->setSaveParametersInSession(false);
         $this->setUseAjax(true);
 
-        if ($this->getTag()->getId()) {
+        if ($this->getTag()->getId() && $this->_getSelectedPosts()) {
             $this->setDefaultFilter(['in_posts' => 1]);
         }
     }
