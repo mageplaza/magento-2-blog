@@ -27,11 +27,13 @@ use Magento\Backend\Block\Widget\Grid\Column;
 use Magento\Backend\Block\Widget\Grid\Extended;
 use Magento\Backend\Block\Widget\Tab\TabInterface;
 use Magento\Backend\Helper\Data;
+use Magento\Catalog\Model\Product\Visibility;
 use Magento\Catalog\Model\ResourceModel\Product\Collection;
 use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Registry;
+use Mageplaza\Blog\Block\Adminhtml\Renderer\ProductThumbnail;
 use Mageplaza\Blog\Model\Tag;
 
 /**
@@ -106,6 +108,19 @@ class Product extends Extended implements TabInterface
         /** @var Collection $collection */
         $collection = $this->productCollectionFactory->create();
         $collection->clear();
+        $collection->addAttributeToSelect(['name', 'thumbnail']);
+
+        $visibleIds = [
+            Visibility::VISIBILITY_IN_CATALOG,
+            Visibility::VISIBILITY_IN_SEARCH,
+            Visibility::VISIBILITY_BOTH
+        ];
+        $conditions = [['attribute' => 'visibility', 'in' => $visibleIds]];
+        $selected   = array_map('intval', $this->_getSelectedProducts());
+        if ($selected) {
+            $conditions[] = ['attribute' => 'entity_id', 'in' => $selected];
+        }
+        $collection->addAttributeToFilter($conditions);
 
         $postId     = (int) $this->getPost()->getId();
         $connection = $collection->getConnection();
@@ -141,6 +156,20 @@ class Product extends Extended implements TabInterface
             'type'             => 'number',
             'header_css_class' => 'col-id',
             'column_css_class' => 'col-id'
+        ]);
+        $this->addColumn('thumbnail', [
+            'header'           => __('Thumbnail'),
+            'renderer'         => ProductThumbnail::class,
+            'filter'           => false,
+            'sortable'         => false,
+            'header_css_class' => 'col-thumbnail',
+            'column_css_class' => 'col-thumbnail'
+        ]);
+        $this->addColumn('name', [
+            'header'           => __('Name'),
+            'index'            => 'name',
+            'header_css_class' => 'col-name',
+            'column_css_class' => 'col-name'
         ]);
         $this->addColumn('title', [
             'header'           => __('Sku'),
