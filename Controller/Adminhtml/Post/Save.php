@@ -211,7 +211,7 @@ class Save extends Post
      */
     protected function checkHistory($data)
     {
-        unset($data['updated_at']);
+        unset($data['updated_at'], $data['modifier_id']);
         $historyItems = $this->_postHistory->create()->getCollection()
             ->addFieldToFilter('post_id', $data['post_id'])->getItems();
 
