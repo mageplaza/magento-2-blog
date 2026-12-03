@@ -172,7 +172,7 @@ class Product extends Extended implements TabInterface
             'column_css_class' => 'col-name'
         ]);
         $this->addColumn('title', [
-            'header'           => __('Sku'),
+            'header'           => __('SKU'),
             'index'            => 'sku',
             'header_css_class' => 'col-name',
             'column_css_class' => 'col-name'

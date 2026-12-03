@@ -92,7 +92,7 @@ Image,Image
 "Publish Date","Publish Date"
 Design,Design
 Layout,Layout
-Sku,Sku
+SKU,SKU
 Products,Products
 "New Category","New Category"
 Edit,Edit
@@ -539,3 +539,4 @@ Signup,Signup
 "Replace post name","Replace post name"
 "Replace","Replace"
 "Cancel","Cancel"
+Thumbnail,Thumbnail
