@@ -28,8 +28,11 @@ use Magento\Catalog\Block\Product\ListProduct;
 use Magento\Catalog\Helper\Output;
 use Magento\Catalog\Model\Layer\Resolver;
 use Magento\Catalog\Model\Product;
+use Magento\Catalog\Model\Product\Attribute\Source\Status;
+use Magento\Catalog\Model\Product\Visibility;
 use Magento\Catalog\Model\ProductRepository;
 use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory;
+use Magento\CatalogInventory\Helper\Stock;
 use Magento\ConfigurableProduct\Model\ResourceModel\Product\Type\Configurable;
 use Magento\Framework\Data\Helper\PostHelper;
 use Magento\Framework\Url\Helper\Data;
@@ -77,6 +80,16 @@ class RelatedProduct extends ListProduct
     protected $productRepository;
 
     /**
+     * @var Visibility
+     */
+    protected $productVisibility;
+
+    /**
+     * @var Stock
+     */
+    protected $stockHelper;
+
+    /**
      * RelatedProduct constructor.
      *
      * @param Context $context
@@ -89,6 +102,8 @@ class RelatedProduct extends ListProduct
      * @param HelperData $helperData
      * @param Output $output
      * @param Data $urlHelper
+     * @param Visibility $productVisibility
+     * @param Stock $stockHelper
      * @param array $data
      */
     public function __construct(
@@ -102,6 +117,8 @@ class RelatedProduct extends ListProduct
         HelperData $helperData,
         Output $output,
         Data $urlHelper,
+        Visibility $productVisibility,
+        Stock $stockHelper,
         array $data = []
     ) {
         $this->_productCollectionFactory      = $productCollectionFactory;
@@ -109,6 +126,8 @@ class RelatedProduct extends ListProduct
         $this->outputHelper                   = $output;
         $this->catalogProductTypeConfigurable = $catalogProductTypeConfigurable;
         $this->productRepository              = $productRepository;
+        $this->productVisibility              = $productVisibility;
+        $this->stockHelper                    = $stockHelper;
 
         parent::__construct($context, $postDataHelper, $layerResolver, $categoryRepository, $urlHelper, $data);
     }
@@ -150,7 +169,10 @@ class RelatedProduct extends ListProduct
             $postId     = (int) $this->getRequest()->getParam('id');
             $collection = $this->_productCollectionFactory->create()
                 ->addAttributeToSelect('*')
-                ->addStoreFilter();
+                ->addStoreFilter()
+                ->addAttributeToFilter('status', Status::STATUS_ENABLED)
+                ->setVisibility($this->productVisibility->getVisibleInCatalogIds());
+            $this->stockHelper->addIsInStockFilterToCollection($collection);
 
             $collection->getSelect()
                 ->join(
