@@ -159,7 +159,7 @@ class AssistTest extends TestCase
         $this->allow(true, true, true, false);
         $this->assist->expects($this->never())->method('generate');
         $this->controller->execute();
-        $this->assertSame('Configure AI to use this feature', $this->response['message']);
+        $this->assertSame('Set an API key in AI Integration to use this.', $this->response['message']);
     }
 
     public function testSuccess(): void

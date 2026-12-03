@@ -108,7 +108,7 @@ abstract class AbstractAi extends Action implements HttpPostActionInterface
             return ['success' => false, 'message' => (string)__('You are not allowed to use this feature.')];
         }
         if ($this->requiresAi() && !$this->service->isAvailable()) {
-            return ['success' => false, 'message' => (string)__('Configure AI to use this feature')];
+            return ['success' => false, 'message' => (string)__('Set an API key in AI Integration to use this.')];
         }
         try {
             return ['success' => true] + $this->process($request);
