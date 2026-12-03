@@ -182,8 +182,8 @@ class Save extends Post
                     $data['is_changed_product_list']
                 );
                 if ($isSave = $this->checkHistory($data)) {
-                    $this->messageManager->addErrorMessage(__(
-                        'Record Id %1 like the one you want to save.',
+                    $this->messageManager->addNoticeMessage(__(
+                        'No changes since history record #%1, so no new history record was added.',
                         $isSave->getId()
                     ));
                 } else {

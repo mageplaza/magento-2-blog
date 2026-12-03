@@ -185,7 +185,7 @@ Import,Import
 "Posts has been deleted.","Posts has been deleted."
 "Something wrong when delete Posts.","Something wrong when delete Posts."
 "The post has been saved.","The post has been saved."
-"Record Id %1 like the one you want to save.","Record Id %1 like the one you want to save."
+"No changes since history record #%1, so no new history record was added.","No changes since history record #%1, so no new history record was added."
 "Something went wrong while saving the Post History.","Something went wrong while saving the Post History."
 "This tag no longer exists.","This tag no longer exists."
 "The Tag has been deleted.","The Tag has been deleted."
